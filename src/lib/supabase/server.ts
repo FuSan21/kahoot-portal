@@ -42,6 +42,7 @@ export const getViewer = cache(async function getViewer() {
     email: (data.claims.email as string | undefined) ?? null,
     name: profile?.full_name ?? (data.claims.email as string | undefined)?.split("@")[0] ?? "Player",
     avatarUrl: profile?.avatar_url ?? null,
+    isGuest: data.claims.is_anonymous === true,
   };
 });
 

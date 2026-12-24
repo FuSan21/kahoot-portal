@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, History } from "lucide-react";
+import { History, KeyRound, LogIn, LogOut } from "lucide-react";
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -23,6 +23,7 @@ export function UserMenu({ viewer }: { viewer: Viewer }) {
       <DropdownMenuContent align="end" className="w-60">
         <DropdownMenuLabel className="font-normal">
           <p className="truncate font-medium">{viewer.name}</p>
+          {viewer.isGuest && <p className="text-xs text-muted-foreground">Playing as a guest</p>}
           {viewer.email && <p className="truncate text-xs text-muted-foreground">{viewer.email}</p>}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
@@ -30,6 +31,18 @@ export function UserMenu({ viewer }: { viewer: Viewer }) {
           <Link href="/history">
             <History /> Game history
           </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          {viewer.isGuest ? (
+            // A plain link: the proxy decides whether /login may be shown.
+            <a href="/login">
+              <LogIn /> Sign in with an account
+            </a>
+          ) : (
+            <Link href="/account">
+              <KeyRound /> Sign-in methods
+            </Link>
+          )}
         </DropdownMenuItem>
         <form action="/auth/signout" method="post">
           <DropdownMenuItem asChild>
