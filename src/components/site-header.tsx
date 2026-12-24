@@ -21,6 +21,8 @@ const NAV = [
 export function SiteHeader({ viewer }: { viewer: Viewer }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  // Guests can play but not create or host.
+  const nav = viewer.isGuest ? NAV.filter((item) => item.href !== "/create") : NAV;
 
   return (
     <header className="sticky top-0 z-40 border-b border-line/70 bg-background/80 backdrop-blur-xl">
@@ -30,7 +32,7 @@ export function SiteHeader({ viewer }: { viewer: Viewer }) {
         </a>
         <Logo />
         <nav className="hidden flex-1 items-center gap-7 md:flex" aria-label="Main">
-          {NAV.map((item) => {
+          {nav.map((item) => {
             const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
             return (
               <Link
@@ -51,7 +53,7 @@ export function SiteHeader({ viewer }: { viewer: Viewer }) {
         </nav>
         <div className="ml-auto flex items-center gap-3">
           <Button asChild size="sm" className="hidden sm:inline-flex">
-            <Link href="/library">Host a game</Link>
+            {viewer.isGuest ? <a href="/login">Sign in to host</a> : <Link href="/library">Host a game</Link>}
           </Button>
           <UserMenu viewer={viewer} />
           <Button
@@ -68,7 +70,7 @@ export function SiteHeader({ viewer }: { viewer: Viewer }) {
       </div>
       {open && (
         <nav className="fixed inset-x-0 top-16 bottom-0 z-40 flex flex-col gap-1 bg-background px-5 pt-6 md:hidden" aria-label="Mobile">
-          {NAV.map((item) => (
+          {nav.map((item) => (
             <Link
               key={item.href}
               href={item.href}

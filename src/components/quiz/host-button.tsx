@@ -19,6 +19,14 @@ export function HostButton({ quizSetId, className, size = "sm" }: { quizSetId: s
         .insert({ quiz_set_id: quizSetId })
         .select("id")
         .single();
+      // Row-level security rejects guests.
+      if (error?.code === "42501") {
+        toast.error("Guests cannot host games", {
+          description: "Sign in with an account to host.",
+          action: { label: "Sign in", onClick: () => router.push("/login?next=/library") },
+        });
+        return;
+      }
       if (error || !data) {
         toast.error("Could not open a lobby", { description: error?.message });
         return;

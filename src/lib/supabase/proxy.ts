@@ -27,6 +27,7 @@ export async function updateSession(request: NextRequest) {
   // Refreshes the session; must run before any other logic.
   const { data } = await supabase.auth.getClaims();
   const signedIn = Boolean(data?.claims.sub);
+  const isGuest = data?.claims.is_anonymous === true;
 
   const { pathname, search } = request.nextUrl;
   if (!signedIn && !PUBLIC_PATHS.some((p) => pathname.startsWith(p))) {
@@ -37,7 +38,8 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (signedIn && pathname === "/login") {
+  // Guests may open the login page to switch to a real account.
+  if (signedIn && !isGuest && pathname === "/login") {
     return NextResponse.redirect(new URL(safeNext(request.nextUrl.searchParams.get("next")), request.url));
   }
 
@@ -46,5 +48,6 @@ export async function updateSession(request: NextRequest) {
 
 /** Only same-site relative paths are allowed as post-login destinations. */
 export function safeNext(next: string | null | undefined) {
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  // Browsers read "\\" as "/" and drop control characters, so "/\\host" would leave the site.
+  return next && /^\/(?!\/)[^\\\x00-\x1f]*$/.test(next) ? next : "/";
 }
