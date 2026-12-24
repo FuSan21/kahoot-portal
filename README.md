@@ -55,7 +55,8 @@ The `games` row is the shared state; every client follows it over Supabase Realt
 - `/create`: create a quiz
 - `/history`: your games and the monthly leaderboard
 - `/how-to`: how the game works
-- `/login`: Google sign-in
+- `/login`: guest play, Google, Discord, GitHub, passkey or password
+- `/account`: add passkeys or a password
 
 Everything except `/login` and `/auth/*` requires sign-in (`src/proxy.ts`).
 
@@ -76,7 +77,12 @@ Everything except `/login` and `/auth/*` requires sign-in (`src/proxy.ts`).
    - In Supabase, go to Authentication → Sign In / Providers → Google and paste the client ID and secret.
    - In Google Cloud, add `https://<ref>.supabase.co/auth/v1/callback` as an authorised redirect URI.
    - In Supabase, under Authentication → URL Configuration, set the Site URL and add `<site>/auth/callback` to the redirect URLs.
-5. Run: `npm run dev`.
+5. Optional sign-in methods, all under Authentication in Supabase:
+   - Discord and GitHub: create an OAuth app with each, using the same callback URL as Google, then paste its client ID and secret under Sign In / Providers.
+   - Guest play: apply the migrations first (they stop guests hosting or creating quizzes), then turn on "Allow anonymous sign-ins".
+   - Passkeys: turn them on under Passkeys with the production domain as the relying party ID. They do not work on localhost, and changing the ID later breaks existing passkeys.
+   - Passwords: people add one to an existing account on `/account`. There is no password sign-up, because confirmation emails need a custom SMTP service.
+6. Run: `npm run dev`.
 
 Regenerate database types after schema changes with `npm run db:types`.
 
